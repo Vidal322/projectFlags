@@ -3,72 +3,67 @@ const entities = require('@jetbrains/youtrack-scripting-api/entities');
 
 exports.httpHandler = {
   endpoints: [
-      // POST /backend/project/flag { projectKey, flag }
+      // POST /backend/project/flag  body: { shortName: string, flag: boolean }
       {
           method: 'POST',
           path: 'project/flag',
-          permissions: ['READ_PROJECT'],
+          permissions: ['READ_PROJECT', 'UPDATE_PROJECT'],
           handle: function handle(ctx) {
-
               try {
-                  const requestKey = ctx.request.json().projectKey;
-                  const requestFlag = ctx.request.json().flag;
+                  const body = ctx.request.json ? (ctx.request.json() || {}) : {};
+                  const shortName = body.shortName;
+                  const flag = body.flag;
 
-                  if (!requestKey || !requestFlag) {
+                  if (typeof shortName !== 'string' || typeof flag !== 'boolean') {
                       ctx.response.code = 400;
-                      ctx.response.json({error: 'projectKey or flag required'});
+                      ctx.response.json({ error: 'shortName and flag are required' });
                       return;
                   }
 
-                  const project = entities.Project.findByKey(requestKey);
-
+                  const project = entities.Project.findByKey(shortName);
                   if (!project) {
                       ctx.response.code = 404;
-                      ctx.response.json({error: "project not found"});
+                      ctx.response.json({ error: 'project not found' });
                       return;
                   }
 
-                  project.extensionProperties.booleanFlag = requestFlag;
-
+                  project.extensionProperties.booleanFlag = flag;
                   ctx.response.code = 200;
-                  ctx.response.json({projectKey: requestKey, flag: requestFlag});
+
               }
-              catch(err) {
+              catch (err) {
                   ctx.response.code = 500;
-                  ctx.response.json({error: String(err)});
+                  ctx.response.json({ error: String(err) });
+
               }
           }
       },
-      // POST /backend/projects/flags {projectKeys}
+      // POST /backend/projects/flags  body: { shortNames: string[] }
       {
           method: 'POST',
           path: 'projects/flags',
           permissions: ['READ_PROJECT'],
           handle: function handle(ctx) {
               try {
-                  const keys = ctx.request.json().projectKeys;
-                  if (!keys) {
+                  const body = ctx.request.json ? (ctx.request.json() || {}) : {};
+                  const shortNames = Array.isArray(body.shortNames) ? body.shortNames : [];
+                  if (shortNames.length === 0) {
                       ctx.response.code = 400;
-                      ctx.response.json({error: "List of projects' keys required"});
-                      return;
+                      return ctx.response.json({ error: "List of projects' shortNames required" });
                   }
-                  let result = {};
-                  keys.forEach((key) => {
-                     let project = entities.Project.findByKey(key);
-                     result[key] = project ? project.extensionProperties.booleanFlag : false;
+
+                  const flags = {};
+                  shortNames.forEach((shortName) => {
+                      const project = typeof shortName === 'string' ? entities.Project.findByKey(shortName) : null;
+                      flags[shortName] = project?.extensionProperties?.booleanFlag ?? false;
                   });
 
-
                   ctx.response.code = 200;
-                  ctx.response.json({ flags: result});
-
-              }
-              catch(err) {
-
+                  return ctx.response.json(flags);
+              } catch (err) {
                   ctx.response.code = 500;
-                  ctx.response.json({error: String(err)});
+                  return ctx.response.json({ error: String(err) });
               }
-
           }
       }
   ]

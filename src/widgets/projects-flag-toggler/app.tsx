@@ -1,10 +1,10 @@
-import React, {memo, useCallback, useEffect, useState} from 'react';
+import React, {ChangeEvent, memo, useEffect, useState} from 'react';
 import Checkbox from "@jetbrains/ring-ui-built/components/checkbox/checkbox";
 
 const host = await YTApp.register();
 
 type Project = {
-    key: string,
+    shortName: string,
     name: string,
     booleanFlag: boolean
 };
@@ -15,33 +15,47 @@ const AppComponent: React.FunctionComponent = () => {
 
 
     const fetchProjects = async () => {
-
         try {
-            const projsRaw : Array<{ key:string; name: string}> = await host.fetchYouTrack("admin/projects", {query: {fields:'key,name'}});
+            const projsRaw: Array<{ shortName: string; name: string }> =
+                await host.fetchYouTrack('admin/projects', { query: { fields: 'shortName,name' } });
 
-            const {flags }: {flags: Record<string, boolean>} = await host.fetchApp("backend/projects/flags",
-                {
-                    method: "POST",
-                    body:{projectKeys: projsRaw.map(p => p.key)}
+            const shortNames = projsRaw.map(p => p.shortName);
+
+            const flags : Record<string, boolean> =
+                await host.fetchApp('backend/projects/flags', {
+                    method: 'POST',
+                    body: { shortNames }
                 });
 
-            const projs: Project[] = projsRaw.map( p => (
-                {...p,
-                    booleanFlag: flags?.[p.key] ?? false
-                }));
+            const projs: Project[] = projsRaw.map(p => ({
+                ...p,
+                booleanFlag: flags?.[p.shortName] ?? false
+            }));
 
             setProjects(projs);
-            // TODO: pop up
+        } catch {
+            setProjects([]);
         }
-        catch {
-            // TODO: pop up
-        }
-
-    }
-
+    };
     useEffect(() => {
         fetchProjects();
     }, []);
+
+
+    const handleCheckbox = async (shortName: string, checked: boolean) => {
+
+        setProjects(prev => prev.map(p => (p.shortName === shortName ? { ...p, booleanFlag: checked } : p)));
+
+        try {
+            await host.fetchApp('backend/project/flag', {
+                method: 'POST',
+                body: { shortName, flag: checked }
+            });
+
+        } catch {
+            setProjects(prev => prev.map(p => (p.shortName === shortName ? { ...p, booleanFlag: !checked } : p)));
+        }
+    };
 
 
 
@@ -50,9 +64,15 @@ const AppComponent: React.FunctionComponent = () => {
       <ul>
         {projects.map(project => {
                 return (
-                  <li key={project.key}>
-                    {project.name}
-                    <Checkbox>flag</Checkbox>
+                  <li key={project.shortName}>
+                    {project.shortName}
+                    <Checkbox
+                      checked={project.booleanFlag}
+                      onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                          handleCheckbox(project.shortName,e.target.checked)}
+                    >
+                      persist
+                    </Checkbox>
                   </li>
                 );
             })
