@@ -5,7 +5,7 @@
   "$schema": "https://json.schemastore.org/youtrack-app.json",
   "vendor": {
     "name": "pedrovidal",
-    "url": "www.github.com/Vidal322"
+    "url": "http://www.github.com/Vidal322"
   },
   "icon": "icon.svg",
   "widgets": [
