@@ -1,0 +1,22 @@
+{
+  "name": "project-flags",
+  "title": "Project Flags Manager",
+  "description": "List all projects and set a persistent boolean flag for each one.",
+  "$schema": "https://json.schemastore.org/youtrack-app.json",
+  "vendor": {
+    "name": "pedrovidal",
+    "url": "www.github.com/Vidal322"
+  },
+  "icon": "icon.svg",
+  "widgets": [
+
+    {
+      "key": "projects-flag-toggler",
+      "name": "Projects Flag Toggler",
+      "indexPath": "projects-flag-toggler/index.html",
+      "extensionPoint": "MAIN_MENU_ITEM",
+      "iconPath": "projects-flag-toggler/widget-icon.svg",
+      "description": "main widget of this app with the same purpose"
+    }
+  ]
+}
