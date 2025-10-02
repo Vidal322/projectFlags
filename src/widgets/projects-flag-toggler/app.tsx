@@ -1,4 +1,4 @@
-import React, {ChangeEvent, memo, useEffect, useMemo, useState} from 'react';
+import React, {ChangeEvent, memo, useCallback, useEffect, useMemo, useState} from 'react';
 import Checkbox from '@jetbrains/ring-ui-built/components/checkbox/checkbox';
 import SimpleTable from '@jetbrains/ring-ui-built/components/table/simple-table';
 import Button from '@jetbrains/ring-ui-built/components/button/button';
@@ -22,38 +22,35 @@ const AppComponent: React.FunctionComponent = () => {
     const [isAlertClosing, setIsAlertClosing] = useState(false);
     const [query, setQuery] = useState('');
 
-    const fetchProjects = async () => {
+    const fetchProjects = useCallback(async () => {
         setLoading(true);
+        setError(''); // Clear previous errors
         try {
-            const projsRaw: Array<{ shortName: string; name: string }> =
-                await host.fetchYouTrack('admin/projects', { query: { fields: 'shortName,name' } });
+            const projsRaw: Array<{ shortName: string; name: string }> = await host.fetchYouTrack('admin/projects', { query: { fields: 'shortName,name' } });
             const shortNames = projsRaw.map(p => p.shortName);
 
-            const flags: Record<string, boolean> =
-                await host.fetchApp('backend/projects/flags', {
-                    method: 'POST',
-                    body: { shortNames }
-                });
+            const flags: Record<string, boolean> = await host.fetchApp('backend/projects/flags', {
+                method: 'POST',
+                body: { shortNames }
+            });
 
-            setProjects(
-                projsRaw.map(p => ({
-                    id: p.shortName,
-                    shortName: p.shortName,
-                    name: p.name,
-                    booleanFlag: flags?.[p.shortName] ?? false
-                }))
-            );
+            setProjects(projsRaw.map(p => ({
+                id: p.shortName,
+                shortName: p.shortName,
+                name: p.name,
+                booleanFlag: flags?.[p.shortName] ?? false
+            })));
         } catch {
-            setProjects([]);
             setError('Could not load projects. Please try again.');
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         fetchProjects();
-    }, []);
+    }, [fetchProjects]);
+
 
     const handleCheckbox = async (shortName: string, checked: boolean) => {
         setProjects(prev =>
