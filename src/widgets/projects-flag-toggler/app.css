@@ -4,3 +4,120 @@
   gap: calc(var(--ring-unit) * 2);
   margin: calc(var(--ring-unit) / 2);
 }
+
+/* Layout */
+.app {
+    max-width: 1040px;
+    margin: 16px auto 32px;
+    padding: 12px 16px;
+}
+
+/* Sticky top controls */
+.toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+    background: inherit;            /* respects light/dark */
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* Search input grows on wide screens */
+.searchWrap {
+    flex: 1;
+    min-width: 220px;
+}
+.searchInput {
+    width: 100%;
+}
+
+/* Subtle spacing for loader and buttons */
+.loadingInline {
+    margin-left: 4px;
+}
+.toolbarBtn {
+    white-space: nowrap;
+}
+
+/* Table container: subtle card look without fighting Ring UI */
+.tableWrap {
+    margin-top: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 12px;
+    background: var(--ring-content-background, #fff);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    overflow: clip; /* rounds the table corners visually */
+}
+
+.tableWrap table td,
+.tableWrap table th {
+    white-space: nowrap;
+}
+.tableWrap table td:nth-child(2),
+.tableWrap table th:nth-child(2) {
+    white-space: normal;
+    min-width: 220px;
+}
+
+.tableWrap table tr:hover td {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.alertWrap {
+    margin-top: 12px;
+}
+
+.emptyState {
+    padding: 32px 24px 28px;
+    text-align: center;
+}
+.emptyTitle {
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 4px;
+}
+.emptyHint {
+    opacity: 0.75;
+    margin-bottom: 12px;
+}
+.emptyActions {
+    display: inline-flex;
+    gap: 8px;
+}
+
+:focus-visible {
+    outline: 2px solid rgba(0, 120, 212, 0.6);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+    .tableWrap {
+        background: var(--ring-content-background, #1e1f22);
+        border-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+    .toolbar {
+        border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    .tableWrap table tr:hover td {
+        background: rgba(255, 255, 255, 0.04);
+    }
+}
+
+@media (max-width: 640px) {
+    .app {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+    .toolbar {
+        gap: 8px;
+    }
+    .searchWrap {
+        min-width: 0;
+    }
+}

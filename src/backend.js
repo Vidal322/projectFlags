@@ -9,6 +9,7 @@ exports.httpHandler = {
           path: 'project/flag',
           permissions: ['READ_PROJECT', 'UPDATE_PROJECT'],
           handle: function handle(ctx) {
+
               try {
                   const body = ctx.request.json ? (ctx.request.json() || {}) : {};
                   const shortName = body.shortName;

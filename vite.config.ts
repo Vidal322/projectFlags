@@ -23,6 +23,10 @@ export default defineConfig({
         {
           src: '../public/*.*',
           dest: '.'
+        },
+        {
+          src: '../entity-extensions.json',
+          dest: '.'
         }
       ]
     }),
